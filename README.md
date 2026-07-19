@@ -1,69 +1,18 @@
-# AI Resume Screening Automation using n8n
+# 🤖 AI Resume Screening Automation using n8n
 
-This n8n workflow automatically analyzes uploaded resumes and classifies candidates as Shortlisted or Rejected.
+An AI-powered resume screening workflow built with **n8n**, **Ollama (Qwen3:4B)**, **Google Sheets**, and **Gmail**.
 
-## Workflow
+## 🚀 Features
 
-1. User uploads a resume PDF through Chat Trigger.
-2. Extract From File reads the resume text.
-3. AI Agent analyzes the resume.
-4. Structured Output Parser returns structured JSON.
-5. IF node checks the candidate status.
-6. Candidate details are saved in Google Sheets.
-7. Gmail sends a selection or rejection email.
+- Upload resume PDF through Chat
+- Extract text from PDF
+- AI-based resume analysis
+- Structured JSON output
+- Automatic candidate screening
+- Save results to Google Sheets
+- Send automated Gmail notifications
 
-## Technologies Used
-
-- n8n
-- Ollama
-- Qwen3:4B
-- Google Sheets
-- Gmail
-- Structured Output Parser
-
-## Screening Rule
-
-A candidate is shortlisted only when both Python and FastAPI are clearly mentioned in the resume.
-
-## Workflow Structure
-
-```text
-Chat Trigger
-    ↓
-Extract From File
-    ↓
-AI Agent
-    ├── Ollama Chat Model
-    └── Structured Output Parser
-    ↓
-IF Node
-    ├── Shortlisted → Google Sheets → Gmail
-    └── Rejected → Google Sheets → Gmail
-
-
-## Setup
-Import the workflow JSON into n8n.
-Connect Ollama credentials.
-Select the qwen3:4b model.
-Connect Google Sheets credentials.
-Connect Gmail credentials.
-Select your Google Sheet.
-Test the workflow by uploading a resume PDF.
-# AI Resume Screening Automation using n8n
-
-This n8n workflow automatically analyzes uploaded resumes and classifies candidates as Shortlisted or Rejected.
-
-## Workflow
-
-1. User uploads a resume PDF through Chat Trigger.
-2. Extract From File reads the resume text.
-3. AI Agent analyzes the resume.
-4. Structured Output Parser returns structured JSON.
-5. IF node checks the candidate status.
-6. Candidate details are saved in Google Sheets.
-7. Gmail sends a selection or rejection email.
-
-## Technologies Used
+## 🛠️ Tech Stack
 
 - n8n
 - Ollama
@@ -72,31 +21,90 @@ This n8n workflow automatically analyzes uploaded resumes and classifies candida
 - Gmail
 - Structured Output Parser
 
-## Screening Rule
+---
 
-A candidate is shortlisted only when both Python and FastAPI are clearly mentioned in the resume.
+## 📋 Workflow
 
-## Workflow Structure
+1. Upload Resume PDF
+2. Extract Resume Text
+3. AI Agent analyzes the resume
+4. Structured Output Parser returns JSON
+5. IF Node checks candidate status
+6. Save candidate details to Google Sheets
+7. Send Gmail notification
+
+---
+
+## 🧠 Screening Rule
+
+The candidate is shortlisted **only if both Python and FastAPI are present** in the resume.
+
+---
+
+## 📊 Workflow Architecture
 
 ```text
 Chat Trigger
-    ↓
+      │
+      ▼
 Extract From File
-    ↓
+      │
+      ▼
 AI Agent
-    ├── Ollama Chat Model
-    └── Structured Output Parser
-    ↓
+ ├── Ollama Chat Model
+ └── Structured Output Parser
+      │
+      ▼
 IF Node
-    ├── Shortlisted → Google Sheets → Gmail
-    └── Rejected → Google Sheets → Gmail
+ ├── Shortlisted
+ │      │
+ │      ▼
+ │ Google Sheets
+ │      │
+ │      ▼
+ │ Gmail
+ │
+ └── Rejected
+        │
+        ▼
+   Google Sheets
+```
 
+---
 
-## Setup
-Import the workflow JSON into n8n.
-Connect Ollama credentials.
-Select the qwen3:4b model.
-Connect Google Sheets credentials.
-Connect Gmail credentials.
-Select your Google Sheet.
-Test the workflow by uploading a resume PDF.
+## 📸 Screenshots
+
+### Workflow Overview
+
+![Workflow](workflow-screenshot/workflow-overview.png)
+
+### AI Agent Configuration
+
+![AI Agent](workflow-screenshot/ai-agent-config.png)
+
+### Workflow Execution
+
+![Execution](workflow-screenshot/ai-agent-config2.png)
+
+---
+
+## ⚙️ Setup
+
+1. Import the workflow into n8n.
+2. Configure Ollama credentials.
+3. Select **qwen3:4b**.
+4. Configure Google Sheets credentials.
+5. Configure Gmail credentials.
+6. Upload a resume PDF and run the workflow.
+
+---
+
+## ⚠️ Note
+
+This repository does **not** include credentials. Configure your own credentials before running the workflow.
+
+---
+
+## 👨‍💻 Author
+
+**Nitin Chaudhary**
