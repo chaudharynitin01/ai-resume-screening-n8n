@@ -1,0 +1,515 @@
+{
+  "name": "ai-resume-screening-workflow.json",
+  
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "allowFileUploads": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -336,
+        -64
+      ],
+      "id": "960b6206-0007-4560-b06c-5c3800e92bf6",
+      "name": "When chat message received",
+      "webhookId": "4c3e027c-8e04-4805-8379-e7a57cd188bb"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "data0",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -80,
+        -80
+      ],
+      "id": "209d319e-f496-4bce-96a2-809ff1682678",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an HR resume screening assistant.\n\nAnalyze the resume text provided by the user.\n\nRules:\n- If both Python and FastAPI are clearly present, status must be \"Shortlisted\".\n- Otherwise, status must be \"Rejected\".\n- Extract the candidate's name and email address.\n- Do not invent missing information.\n- Return data only according to the connected output parser.\n\nReturn the result strictly according to the connected structured output parser.\nDo not return markdown, headings, explanations, or extra text."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        128,
+        -80
+      ],
+      "id": "03b457b5-0b49-470e-baba-ebc3b351fbe7",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "qwen3:4b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        128,
+        96
+      ],
+      "id": "6d1946eb-5e26-4f96-940a-fe48b6acdae4",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "aEhUElLkPx20nAEO",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"candidate_name\": \"NITIN CHAUDHARY\",\n  \"email\": \"nitinchaudhary0652@gmail.com\",\n  \"python\": true,\n  \"fastapi\": true,\n  \"status\": \"Shortlisted\",\n  \"reason\": \"Python and FastAPI are mentioned.\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        128
+      ],
+      "id": "ca1e6e6d-03e2-4cb7-b051-2e770a9580ff",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b2811d91-71c6-4c99-a24b-f03b33d4f93a",
+              "leftValue": "={{ $json.output.status }}",
+              "rightValue": "\"Shortlisted\"",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        480,
+        -80
+      ],
+      "id": "db9b1efe-a8f9-4f0d-bba7-2048dc859fae",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1o6mudsQA_X8k9Min7H7omoD922dtsmNIuvITSMWaiG8",
+          "mode": "list",
+          "cachedResultName": "Resume Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1o6mudsQA_X8k9Min7H7omoD922dtsmNIuvITSMWaiG8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1o6mudsQA_X8k9Min7H7omoD922dtsmNIuvITSMWaiG8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "CandidateName": "={{ $('AI Agent').item.json.output.candidate_name }}",
+            "Email": "={{ $('AI Agent').item.json.output.email }}",
+            "Python": "={{ $('AI Agent').item.json.output.python }}",
+            "FastAPI": "={{ $('AI Agent').item.json.output.fastapi }}",
+            "Status": "={{ $('AI Agent').item.json.output.status }}",
+            "Reason": "={{ $('AI Agent').item.json.output.reason }}"
+          },
+          "matchingColumns": [
+            "CandidateName"
+          ],
+          "schema": [
+            {
+              "id": "CandidateName",
+              "displayName": "CandidateName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Python",
+              "displayName": "Python",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FastAPI",
+              "displayName": "FastAPI",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        688,
+        -176
+      ],
+      "id": "5fa2a52e-1c39-4cd9-a3cb-32894850fa10",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9wXhCweXVSnqyZNT",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1o6mudsQA_X8k9Min7H7omoD922dtsmNIuvITSMWaiG8",
+          "mode": "list",
+          "cachedResultName": "Resume Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1o6mudsQA_X8k9Min7H7omoD922dtsmNIuvITSMWaiG8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1o6mudsQA_X8k9Min7H7omoD922dtsmNIuvITSMWaiG8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "CandidateName": "={{ $json.output.candidate_name }}",
+            "Email": "={{ $json.output.email }}",
+            "Python": "={{ $json.output.python }}",
+            "FastAPI": "={{ $json.output.fastapi }}",
+            "Status": "={{ $json.output.status }}",
+            "Reason": "={{ $json.output.reason }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "CandidateName",
+              "displayName": "CandidateName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Python",
+              "displayName": "Python",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FastAPI",
+              "displayName": "FastAPI",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        688,
+        16
+      ],
+      "id": "457f30de-b856-445f-9f83-0991cda23082",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9wXhCweXVSnqyZNT",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "nitinchaudhary0652@gmail.com",
+        "subject": "Update on Your Job Application",
+        "emailType": "text",
+        "message": "=Hello {{ $json.CandidateName }} , Thank you for taking the time to apply.  After reviewing your resume, we have decided not to move forward with your application at this time.  We appreciate your interest and encourage you to apply again in the future.  We wish you all the best in your career.  Best regards, HR Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        16
+      ],
+      "id": "81b2f3ce-70bc-4286-bb8d-ca3c12a4ed30",
+      "name": "Send a message",
+      "webhookId": "fbcfbd15-f254-4296-884d-27d0f9b7a0e0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "DOgzQf4OWfiCtt4z",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "candidate@example.com",
+        "subject": "Congratulations! You Have Been Shortlisted",
+        "emailType": "text",
+        "message": "=Hello {{ $json.CandidateName }},\n\nThank you for applying.\n\nWe have reviewed your resume and are pleased to inform you that you have been shortlisted for the next stage of our hiring process.\n\nOur team will contact you soon with further details regarding the interview.\n\nBest regards,\nHR Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        -160
+      ],
+      "id": "c21ab62c-0a3d-492c-99b3-5e149cdf0dc2",
+      "name": "Send a message1",
+      "webhookId": "6edefe39-9dd6-48fa-ad5c-09f4a7ff0a48",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "DOgzQf4OWfiCtt4z",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        176,
+        112
+      ],
+      "id": "84078b61-927e-4dd0-85a9-ba48d6858779",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2b646def-e293-4336-9169-b50d4242f376",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0b3cb66ee4195d52199e1cd2c3216c18ad9abfd85e0ee0f6e34c01f5433809ae"
+  },
+  "nodeGroups": [],
+  "id": "FDYh81l8SI4h8Oi6",
+  "tags": []
+}
